@@ -10,9 +10,9 @@ Offline static code security analysis tool for C, JavaScript, and PHP powered by
 
 ## Project Structure & Deliverables
 
-- `rag.zip`: Source code archive including the knowledge base (`knowledge_base.json`) and application files.
+- `CodeSecurityChecker.zip`: Complete project archive (available in GitHub **Releases**) containing the source code, knowledge base, and pre-bundled reranker model.
 - `backend/rag_samples/knowledge_base.json`: Reference dataset containing both vulnerable and safe code samples.
-- `models/reranker/`: Target directory for the Cross-Encoder reranker model downloaded from GitHub **Releases**.
+- `models/reranker/`: Pre-bundled local Cross-Encoder reranker model files (`config.json`, `model.safetensors`, tokenizer files) included inside `CodeSecurityChecker.zip`.
 - `README.md`: Guide covering RAG embedding, setup, and sample execution on Ollama and Ubuntu WSL.
 
 ---
@@ -31,37 +31,29 @@ The RAG knowledge base (`backend/rag_samples/knowledge_base.json`, **665 samples
 
 ## Setup (Linux / Ubuntu WSL)
 
-### 1. Ollama Models
+### 1. Download & Extract the Project Archive
+
+> **Important:** Download `CodeSecurityChecker.zip` from the repository's **Releases** section instead of cloning the repository directly, as the pre-bundled Cross-Encoder reranker model (`models/reranker/`) is included inside this archive.
+
+* Ensure `unzip` is installed (on Ubuntu / WSL):
+
+```bash
+sudo apt update && sudo apt install -y unzip
+```
+
+* Extract the archive:
+
+```bash
+unzip -q CodeSecurityChecker.zip
+```
+
+### 2. Ollama Models
 
 * Start the Ollama service and pull the required embedding and code analysis models:
 
 ```bash
 ollama pull embeddinggemma
 ollama pull qwen2.5-coder:7b
-```
-
-### 2. Cross-Encoder Reranker Model Setup
-
-* Download reranker-model.zip from the repository's  **Releases** section directly into the **project root directory**.
-* Ensure unzip is installed (on Ubuntu / WSL):
-
-```bash
-sudo apt update && sudo apt install -y unzip
-```
-
-* From the **project root directory**, extract `reranker-model.zip` into `models/reranker/` and remove the archive:
-
-```bash
-mkdir -p models/reranker && unzip -q reranker-model.zip -d models/reranker && rm reranker-model.zip
-```
-
-* If extraction created a nested reranker-model/ subfolder, move the files directly into models/reranker/:
-
-```bash
-if [ -d "models/reranker/reranker-model" ]; then
-  mv models/reranker/reranker-model/* models/reranker/
-  rmdir models/reranker/reranker-model
-fi
 ```
 
 ### 3. Python 3.14 Virtual Environment (`venv`)
@@ -93,7 +85,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 ### 2. Frontend (Vite / React)
 
-* In a **second terminal from the project root**, move into frontend/ and start the dev server:
+* In a **second terminal from the project root**, move into `frontend/` and start the dev server:
 
 ```bash
 cd frontend
@@ -101,4 +93,4 @@ npm install
 npm run dev
 ```
 
-* Open the application in your browser at http://localhost:5173 (or the URL printed in the terminal).
+* Open the application in your browser at `http://localhost:5173` (or the URL printed in the terminal).
