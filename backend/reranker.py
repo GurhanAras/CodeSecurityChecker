@@ -1,4 +1,3 @@
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -15,17 +14,7 @@ def get_reranker(reranker_instance: CrossEncoder | None = None) -> CrossEncoder:
     if reranker_instance is not None:
         return reranker_instance
     if _fallback_reranker is None:
-        reranker_path = Path(RERANKER_MODEL)
-        if not reranker_path.is_dir():
-            raise FileNotFoundError(
-                f"Local reranker model directory not found: {reranker_path}. "
-                "Download reranker-model.zip from the GitHub Release and extract "
-                "its contents into models/reranker/."
-            )
-        _fallback_reranker = CrossEncoder(
-            str(reranker_path),
-            local_files_only=True,
-        )
+        _fallback_reranker = CrossEncoder(RERANKER_MODEL)
     return _fallback_reranker
 
 
@@ -75,20 +64,22 @@ def rerank_candidates(
 
     selected: list[tuple[int, float]] = []
     deferred: list[tuple[int, float]] = []
-    seen_cwes: set[str] = set()
+    seen_keys: set[tuple[str, bool]] = set()
 
     for pos in sorted_positions:
         rel = int(top_rel_candidates[pos])
         score = float(final_scores[pos])
         item = kb_data[int(candidate_indices[rel])]
         cwe = str(item.get("cwe") or "").strip().upper()
+        is_vuln = bool(item.get("is_vulnerable", True))
+        key = (cwe, is_vuln)
 
-        if cwe and cwe in seen_cwes:
+        if cwe and key in seen_keys:
             deferred.append((rel, score))
             continue
 
         if cwe:
-            seen_cwes.add(cwe)
+            seen_keys.add(key)
         selected.append((rel, score))
         if len(selected) == k_rerank:
             break

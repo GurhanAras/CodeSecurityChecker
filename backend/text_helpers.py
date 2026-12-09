@@ -14,7 +14,12 @@ def normalize_l2(vector: np.ndarray) -> np.ndarray:
 
 
 def item_code_str(item: dict[str, Any]) -> str:
-    raw_code = item.get("vulnerable_code", [])
+    is_vuln = bool(item.get("is_vulnerable", True))
+    if is_vuln:
+        raw_code = item.get("vulnerable_code") or item.get("safe_code") or []
+    else:
+        raw_code = item.get("safe_code") or item.get("vulnerable_code") or []
+
     if isinstance(raw_code, list):
         return "\n".join(str(line) for line in raw_code)
     return str(raw_code)
@@ -22,10 +27,11 @@ def item_code_str(item: dict[str, Any]) -> str:
 
 def item_index_text(item: dict[str, Any]) -> str:
     code_str = item_code_str(item)
+    status = "SAFE EXAMPLE" if not item.get("is_vulnerable", True) else "VULNERABLE"
     vuln_type = str(item.get("vulnerability_type", "")).strip()
     cwe = str(item.get("cwe") or "").strip()
     explanation = str(item.get("short_explanation", "")).strip()
-    parts = [p for p in (vuln_type, cwe, explanation) if p]
+    parts = [p for p in (status, vuln_type, cwe, explanation) if p]
     header = " | ".join(parts)
     return f"{header}\n{code_str}".strip() if header else code_str
 

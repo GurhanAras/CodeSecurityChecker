@@ -152,10 +152,13 @@ export default function App() {
 
           {report.matched_examples?.length > 0 && (
             <div className="panel">
-              <h2>Reference Vulnerability Patterns (For Comparison Only — NOT Confirmed Findings)</h2>
+              <h2>Reference Code Patterns (Includes Vulnerable &amp; Safe Examples — For Comparison Only)</h2>
               <div className="examples-list">
                 {report.matched_examples.map((ex) => (
                   <div key={ex.id} className="example-chip">
+                    <span className={`badge ${ex.is_vulnerable === false ? "safe" : "type"}`}>
+                      {ex.is_vulnerable === false ? "SAFE" : "VULN"}
+                    </span>
                     <span className="ex-id">{ex.id}</span>
                     <span>{ex.lecture_topic}</span>
                     {ex.cwe && <span className="badge cwe">{ex.cwe}</span>}

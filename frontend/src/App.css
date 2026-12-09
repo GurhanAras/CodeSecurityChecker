@@ -213,6 +213,11 @@ button {
   color: #fca5a5;
 }
 
+.badge.safe {
+  background: var(--safe-bg);
+  color: #86efac;
+}
+
 .badge.cwe {
   background: rgba(59, 130, 246, 0.2);
   color: #93c5fd;

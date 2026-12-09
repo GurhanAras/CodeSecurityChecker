@@ -247,11 +247,11 @@ async def analyze_code(
     try:
         if shared_client is not None:
             return await _execute_analysis(shared_client)
-        async with httpx.AsyncClient(timeout=120.0) as managed_client:
+        async with httpx.AsyncClient(timeout=300.0) as managed_client:
             return await _execute_analysis(managed_client)
     except httpx.ReadTimeout:
         raise HTTPException(
-            status_code=504, detail="Ollama 120 saniyede yanıt veremedi."
+            status_code=504, detail="Ollama 300 saniyede yanıt veremedi."
         )
     except httpx.HTTPStatusError as exc:
         raise HTTPException(

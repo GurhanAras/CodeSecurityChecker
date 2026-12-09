@@ -68,7 +68,7 @@ def _get_php_rules() -> str:
   - `ssrf` (`CWE-918`): User-controlled URLs, hosts, ports, or paths passed to `curl_init`/`curl_exec`, `file_get_contents`, or `fopen` without strict host allowlisting, private/reserved IP blocking, DNS pinning, and redirect restrictions.
   - `code_injection` (`CWE-94`): Untrusted input reaching `eval` or `unserialize` (`CWE-502`).
 4. Check authentication, session, and state-change controls:
-  - `csrf` (`CWE-352`): State-changing actions (database `INSERT`/`UPDATE`/`DELETE`, settings/billing/access/key mutations) authenticated via `$_SESSION` cookies without verifying an anti-CSRF token.
+- `csrf` (`CWE-352`): State-changing actions (database `INSERT`/`UPDATE`/`DELETE`, settings/billing/access/key mutations) authenticated via `$_SESSION` cookies without verifying an anti-CSRF token.
   - `auth_session` / `improper_authentication` (`CWE-287`): Trusting raw `$_COOKIE` or request fields for identity/role, decoding/splitting JWTs (`explode('.', ...)` + `base64_decode` + `json_decode`) without cryptographic signature and expiration verification (including when extracted claims such as `sub` or user ID are used for account lookup, session/auth state, or access decisions), loose (`==`) credential/token comparisons, missing `password_verify`, accepting client-supplied `session_id`, or failing to regenerate session IDs after login.
   - `missing_authentication` (`CWE-306`): Privileged/state-changing actions executing without verifying `$_SESSION` authentication state.
 6. Set `cwe` to the relevant CWE ID (e.g., CWE-89, CWE-78, CWE-79, CWE-22, CWE-918, CWE-352, CWE-287, CWE-306, CWE-94, CWE-502) if applicable, or `null` if unknown."""
@@ -120,14 +120,14 @@ Rules:
 1. Set `vulnerable_line` to the EXACT 1-based line number shown in the numbered target code.
 {lang_rules}
 7. Keep `explanation` and `fix` concise, accurate, and grounded strictly in the target code. Point `vulnerable_line` to the root-cause line where the unguarded operation occurs rather than a caller/wrapper line or a line that already has explicit guards. In `fix`, never repeat the vulnerable line unchanged; provide a concrete guard, validation/auth check, or safer alternative. Do not invent APIs or functions not relevant to the actual issue. Never mention functions or variables that do not exist in the target code.
-8. Reference examples are only patterns to check against, NOT confirmed vulnerabilities in the target code; many real-world snippets using these APIs are safe when properly guarded. Assume the target code is SAFE unless you can prove a real vulnerability and missing or bypassable guard; if the target code already enforces the required guards or checks, do not report it and return `findings: []`.
+8. Reference examples are only patterns to check against, NOT confirmed vulnerabilities in the target code; many real-world snippets using these APIs are safe when properly guarded. Items with `"is_vulnerable": false` (`"vulnerable_line": 0`) are SAFE reference implementations showing proper guards. Assume the target code is SAFE unless you can prove a real vulnerability and missing or bypassable guard; if the target code already enforces equivalent guards or checks, do not report it and return `findings: []`.
 {reasoning_rule}
 
 Deterministically Detected Sink Hints:
 {sink_hints}
 {extra_block}
 
-Reference Vulnerability Patterns (For Comparison Only — NOT Confirmed Findings):
+Reference Code Patterns (Includes Both Vulnerable and Safe Examples — For Comparison Only):
 {context_text}
 
 Target Code to Analyze:

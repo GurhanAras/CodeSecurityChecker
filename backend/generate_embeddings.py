@@ -16,6 +16,7 @@ from config import (
     KB_MATRIX_PATH,
     OLLAMA_BASE_URL,
 )
+from text_helpers import item_index_text
 
 logger = logging.getLogger(__name__)
 
@@ -33,22 +34,7 @@ def _normalize_l2(vector: np.ndarray, item_id: Any = None) -> np.ndarray:
 
 
 def _extract_code_text(item: dict[str, Any]) -> str:
-    raw_code = item.get("vulnerable_code", [])
-    code_str = (
-        "\n".join(str(line) for line in raw_code)
-        if isinstance(raw_code, list)
-        else str(raw_code)
-    )
-    vuln_type = str(item.get("vulnerability_type", "")).strip()
-    cwe = str(item.get("cwe") or "").strip()
-    explanation = str(item.get("short_explanation", "")).strip()
-
-    meta_parts = [part for part in (vuln_type, cwe) if part]
-    header = f"[{' | '.join(meta_parts)}]" if meta_parts else ""
-    if explanation:
-        header = f"{header} {explanation}".strip()
-
-    return f"{header}\n{code_str}".strip() if header else code_str
+    return item_index_text(item)
 
 
 def _load_knowledge_base(kb_json_path: Path) -> list[dict[str, Any]]:

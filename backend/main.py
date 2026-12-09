@@ -22,6 +22,7 @@ from config import (
 )
 from generate_embeddings import generate_kb_embeddings
 from sinks import detect_dangerous_sinks
+from text_helpers import item_code_str
 
 logging.basicConfig(
     level=logging.INFO,
@@ -52,12 +53,7 @@ def _build_bm25(kb_data: list[dict[str, Any]]) -> BM25Okapi | None:
 
     corpus: list[list[str]] = []
     for item in kb_data:
-        raw_code = item.get("vulnerable_code", [])
-        code_text = (
-            "\n".join(str(line) for line in raw_code)
-            if isinstance(raw_code, list)
-            else str(raw_code)
-        )
+        code_text = item_code_str(item)
         item_lang = str(item.get("language") or "").strip() or None
         vuln_type = str(item.get("vulnerability_type") or "")
         cwe = str(item.get("cwe") or "")
@@ -142,7 +138,7 @@ async def lifespan(app: FastAPI):
     app.state.kb_data = kb_data
     app.state.bm25 = _build_bm25(kb_data)
     app.state.kb_matrix = _load_valid_matrix(KB_MATRIX_PATH, len(kb_data))
-    app.state.http_client = httpx.AsyncClient(timeout=180.0)
+    app.state.http_client = httpx.AsyncClient(timeout=300)
 
     if app.state.kb_matrix is None:
         logger.info("Generating embeddings at %s...", KB_MATRIX_PATH)

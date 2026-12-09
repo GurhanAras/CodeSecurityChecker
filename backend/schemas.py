@@ -9,9 +9,19 @@ class KnowledgeBaseItem(BaseModel):
     vulnerability_type: str = Field(min_length=1)
     cwe: str | None = Field(default=None)
     lecture_topic: str = Field(min_length=1)
-    vulnerable_code: list[str] | str
-    vulnerable_line: int = Field(ge=1)
+    is_vulnerable: bool = Field(default=True)
+    vulnerable_code: list[str] | str | None = Field(default=None)
+    safe_code: list[str] | str | None = Field(default=None)
+    vulnerable_line: int = Field(default=0, ge=0)
     short_explanation: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_code_and_line(self) -> Self:
+        if not self.vulnerable_code and not self.safe_code:
+            raise ValueError("Either vulnerable_code or safe_code must be provided.")
+        if self.is_vulnerable and self.vulnerable_line < 1:
+            raise ValueError("vulnerable_line must be >= 1 when is_vulnerable is True.")
+        return self
 
 
 class Finding(BaseModel):
@@ -41,6 +51,7 @@ class MatchedExample(BaseModel):
         default=None,
         description="CWE identifier from the knowledge base item",
     )
+    is_vulnerable: bool = True
 
 
 class LLMAnalysisOutput(BaseModel):

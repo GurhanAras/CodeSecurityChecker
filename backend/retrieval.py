@@ -250,17 +250,24 @@ async def _retrieve_context(
             continue
 
         cwe_val = str(item["cwe"]).strip() if item.get("cwe") else None
+        is_vuln = bool(item.get("is_vulnerable", True))
+        code_lines = (
+            item.get("vulnerable_code")
+            if is_vuln
+            else (item.get("safe_code") or item.get("vulnerable_code"))
+        )
 
         matched_items.append(
             {
                 "id": item_id,
                 "language": item.get("language", ""),
+                "is_vulnerable": is_vuln,
                 "vulnerability_type": item.get("vulnerability_type", ""),
                 "cwe": cwe_val,
                 "lecture_topic": item.get("lecture_topic", ""),
-                "vulnerable_line": item.get("vulnerable_line"),
+                "vulnerable_line": item.get("vulnerable_line", 0),
                 "short_explanation": item.get("short_explanation", ""),
-                "vulnerable_code": item.get("vulnerable_code", []),
+                "code": code_lines or [],
             }
         )
         matched_examples.append(
@@ -268,6 +275,7 @@ async def _retrieve_context(
                 id=item_id,
                 lecture_topic=str(item.get("lecture_topic", "General Security")),
                 cwe=cwe_val,
+                is_vulnerable=is_vuln,
             )
         )
 
